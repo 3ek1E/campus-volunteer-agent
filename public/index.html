@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f4f4eb">
+  <title>校园志愿服务工作台</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" type="module"></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="site-brand"><span class="brand-icon" aria-hidden="true">志</span><span>校园志愿服务</span></div>
+    <span class="demo-tag"><span></span>虚构演示数据</span>
+  </header>
+
+  <main class="workspace">
+    <div class="business">
+      <section class="hero" aria-labelledby="main-title">
+        <div>
+          <p class="hero-label">校园公益</p>
+          <h1 id="main-title">志愿服务工作台</h1>
+          <p>发现近期活动、报名参加，随时查阅已完成的服务时长。</p>
+        </div>
+        <div class="hero-mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+      </section>
+
+      <nav class="tabs" aria-label="工作台">
+        <button type="button" data-view="activities" aria-controls="activities" aria-pressed="true">活动广场</button>
+        <button type="button" data-view="records" aria-controls="records" aria-pressed="false">我的记录</button>
+      </nav>
+
+      <section id="activities">
+        <div class="section-heading">
+          <div><h2>近期活动</h2><p id="listing-status" role="status">正在加载活动</p></div>
+          <label class="toggle"><input id="available" type="checkbox">仅可报名</label>
+        </div>
+        <form id="filters" class="filters">
+          <select name="scope" aria-label="活动时间">
+            <option value="upcoming">全部近期</option><option value="weekend">最近周末</option>
+          </select>
+          <select name="category" aria-label="活动类别">
+            <option value="">全部类别</option><option>文化服务</option><option>绿色校园</option><option>校园互助</option>
+          </select>
+          <input name="keyword" placeholder="搜索活动名称" maxlength="40" aria-label="活动名称">
+          <button class="outline" type="submit">查询</button>
+        </form>
+        <div id="events" class="events"></div>
+      </section>
+
+      <section id="records" hidden>
+        <div class="section-heading"><div><h2>我的报名</h2><p>已确认的报名记录</p></div></div>
+        <div id="registration-list" class="records-list"></div>
+        <div class="section-heading hours-header">
+          <div><h2>志愿时长</h2><p>统计演示样例中的已完成记录</p></div>
+          <select id="period" aria-label="统计范围"><option value="last_week">上周</option><option value="all">全部</option></select>
+        </div>
+        <div id="hours" class="hours"></div>
+      </section>
+    </div>
+
+    <aside class="assistant" aria-labelledby="agent-title">
+      <div class="assistant-header">
+        <span class="agent-icon" aria-hidden="true">✦</span>
+        <div><h2 id="agent-title">志愿服务助手</h2><p id="model-label">本地 Agent</p></div>
+      </div>
+      <div class="assistant-body">
+        <p class="ask-intro">用一句话查询活动、发起报名或导出时长。</p>
+        <div class="examples" aria-label="示例话术">
+          <button type="button">找个周末有空位的图书馆活动，帮我报名最早的一场</button>
+          <button type="button">统计我上周的志愿时长，再生成 CSV</button>
+        </div>
+        <div id="agent-output" aria-live="polite"></div>
+        <form id="agent-form">
+          <label for="request">交给助手</label>
+          <textarea id="request" name="request" rows="2" maxlength="400" placeholder="例如：这个周末有哪些绿色校园活动？" required></textarea>
+          <button type="submit" id="send" class="primary">运行 Agent <span aria-hidden="true">↗</span></button>
+        </form>
+      </div>
+    </aside>
+  </main>
+  <dialog id="manual-dialog" aria-label="活动报名确认"></dialog>
+  <div id="notice" role="status" hidden></div>
+</body>
+</html>
