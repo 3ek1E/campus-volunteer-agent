@@ -1,4 +1,4 @@
-import { BusinessError, categories, periods, periodName } from './business.js';
+import { BusinessError, categories, periods, periodName } from './business-core.js';
 
 const prompt = `你是中文校园志愿服务助手，操作的是本地虚构演示数据。
 用 tools 查询真实业务结果，不能编造名额、活动、时长或报名状态。
@@ -72,7 +72,7 @@ async function chat(config, messages, signal) {
   return message;
 }
 
-export async function runAgent({ text, business, config, emit, signal }) {
+export async function runAgent({ text, business, config, emit, signal, modelChat = chat }) {
   const messages = [{ role: 'system', content: prompt }, { role: 'user', content: text }];
   const seenEvents = new Set();
   const summarized = new Set();
@@ -81,7 +81,7 @@ export async function runAgent({ text, business, config, emit, signal }) {
   let callCount = 0;
 
   for (let turn = 0; turn < 6; turn += 1) {
-    const answer = await chat(config, messages, signal);
+    const answer = await modelChat(config, messages, signal, tools);
     const { tool_calls: calls = [], content = '' } = answer;
     if (!calls.length) {
       const reply = typeof content === 'string' && content.trim();
@@ -124,7 +124,7 @@ export async function runAgent({ text, business, config, emit, signal }) {
         result = { error: error.message };
       }
       emit({ type: 'tool', name: toolName, args, result });
-      messages.push({ role: 'tool', tool_name: toolName, content: JSON.stringify(result) });
+      messages.push({ role: 'tool', tool_name: toolName, tool_call_id: call.id, content: JSON.stringify(result) });
     }
     if (draft) {
       const reply = '已为「' + draft.event.title + '」生成报名确认卡。请核对活动时间与地点，再点击确认报名。';

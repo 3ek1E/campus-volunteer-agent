@@ -16,7 +16,9 @@ async function api(path, body) {
   const options = body === undefined ? undefined : {
     method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
   };
-  const response = await fetch(path, options);
+  const response = globalThis.volunteerBrowserApi
+    ? await globalThis.volunteerBrowserApi(path, body)
+    : await fetch(path, options);
   if (!response.ok) {
     const payload = await response.json();
     throw new Error(payload.error || '请求失败，请重试。');
@@ -109,6 +111,23 @@ async function loadRegistrations() {
 function downloadLink(label, href) {
   const link = element('a', label, 'outline');
   link.href = href;
+  if (globalThis.volunteerBrowserApi && href.startsWith('/api/hours.csv?')) {
+    link.download = 'volunteer-hours.csv';
+    link.addEventListener('click', async (event) => {
+      event.preventDefault();
+      try {
+        const response = await api(href);
+        const url = URL.createObjectURL(await response.blob());
+        const download = element('a');
+        download.href = url;
+        download.download = link.download;
+        download.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      } catch (error) {
+        notice(error.message);
+      }
+    });
+  }
   return link;
 }
 
@@ -284,4 +303,6 @@ for (const tab of document.querySelectorAll('[data-view]')) {
   });
 }
 void loadEvents();
-json('/api/config').then(({ model }) => { get('model-label').textContent = 'Ollama · ' + model; }).catch(() => {});
+json('/api/config').then(({ model, label }) => {
+  get('model-label').textContent = label ?? 'Ollama · ' + model;
+}).catch(() => {});

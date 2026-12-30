@@ -3,6 +3,16 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "engines": { "node": ">=24" },
-  "scripts": { "start": "node --env-file-if-exists=.env src/server.js", "test": "node --test" }
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "start": "node --env-file-if-exists=.env src/server.js",
+    "test": "node --test",
+    "build:web": "node scripts/build-web.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.12",
+    "sql.js": "1.13.0"
+  }
 }

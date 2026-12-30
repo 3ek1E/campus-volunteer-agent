@@ -2,6 +2,14 @@
 
 开源 AI 技术实践期末项目，**路径 B**。面向需要查活动、报名和核对时长的学生，提供普通网页操作，也支持用一句中文请求完成多步操作。
 
+## 单文件网页版
+
+下载仓库中的 [docs/index.html](docs/index.html)，双击即可打开。这个文件包含界面、业务逻辑和 SQLite WebAssembly，发给其他人后可直接查询活动、确认报名、统计和下载 CSV。各浏览器分别保存自己的演示报名；支持存储的浏览器刷新后可继续查看。
+
+运行 Agent 时，展开「配置云模型」，填写自己的 API Key 并保存。预填的是 [DeepSeek](https://api-docs.deepseek.com/) 的 OpenAI 兼容地址和 `deepseek-flash` 模型，也可使用支持 Tool Calling 和浏览器跨域请求的其他兼容服务。请求及执行结果会发送到所配服务。密钥只存于当前页面的内存，刷新就清除。网页文件使用虚构活动数据。
+
+修改源码后，运行 `npm.cmd ci` 和 `npm.cmd run build:web` 重新生成单文件。运行已生成的 HTML 无需安装依赖。下面的 Node.js / Ollama 版本仍可按原流程启动。
+
 ## 业务功能
 
 | 用户操作 | Agent 工具 | 业务结果 |
@@ -20,7 +28,7 @@
 - **模型和推理**：Qwen3.5 4B，Ollama 本地 `/api/chat`，原生 Function Tool Calling。
 - **Agent**：Node.js 自编排，读取模型返回的 `tool_calls`，验证参数并执行本地业务函数，回传工具结果。工具调用过程通过逐行 JSON 在网页展示。
 - **业务和界面**：Node.js HTTP、内置 SQLite、原生 HTML/CSS/JavaScript。普通功能和 Agent 共享同一业务模块。本项目使用本地函数作为工具。
-- **依赖**：Node.js 24 或更新版本，Ollama 0.30 或更新版本，Edge / Chrome。默认模型约 3.3 GB。应用无第三方 npm 依赖。
+- **依赖**：Node.js 24 或更新版本，Ollama 0.30 或更新版本，Edge / Chrome。默认模型约 3.3 GB。Node.js 服务无第三方运行依赖，网页文件由 esbuild 和 sql.js 打包。
 
 ## 在 Windows 上启动
 
@@ -65,7 +73,8 @@ npm.cmd start
 
 ## 关键代码和验证
 
-- `src/business.js` 的 `search`、`propose`、`resolve` 实现查找、预览与事务提交。确认时重新校验名额、时间冲突及重复报名。
+- `src/business-core.js` 的 `search`、`propose`、`resolve` 实现查找、预览与事务提交。Node.js 和单文件网页版共用该模块。确认时重新校验名额、时间冲突及重复报名。
+- `src/browser.js` 在文件版接管业务请求。`src/browser-model.js` 通过浏览器连接 OpenAI 兼容的云模型。
 - `src/agent.js` 的 `runAgent` 维护消息和工具循环。报名草稿只能指向本轮查到的活动，确认令牌由服务端生成，仅交给前端。
 - `src/server.js` 的 `streamAgent` 把实际工具执行过程逐条传到网页，`public/app.js` 显示参数与工具结果。
 - `npm.cmd test` 覆盖重复确认、重复报名、满员、放弃、过期以及时长统计与 CSV 的一致性。
