@@ -1,0 +1,11 @@
+.env
+.env.*
+!.env.example
+node_modules/
+var/
+*.sqlite*
+*.gguf
+*.log
+.venv/
+__pycache__/
+汇报提交版.html
