@@ -79,12 +79,19 @@ npm.cmd start
 - `src/server.js` 的 `streamAgent` 把实际工具执行过程逐条传到网页，`public/app.js` 显示参数与工具结果。
 - `npm.cmd test` 覆盖重复确认、重复报名、满员、放弃、过期以及时长统计与 CSV 的一致性。
 
-## 与课堂实验的关系
+## 相对课堂 Demo 的改动
 
-- **demo_1** 参考「模型能力加网页入口」的组织方式。本项目使用原生网页和独立的业务页面。
-- **demo_2 / 实验 10** 参考原生工具描述、调用结果回传和多轮工具循环。新增志愿服务函数、真实容量检查、可展开日志及用户确认。
-- **demo_3** 参考环境变量配置模式。本项目默认连本地推理服务。
-- 参考[课程仓库](https://gitcode.com/nicezack/ai-opensource-practice-course)、[课堂工具调用实验](https://gitcode.com/nicezack/ai-opensource-practice-course/tree/main/demo_2/ollama_lab)、[Ollama Tool Calling 文档](https://docs.ollama.com/capabilities/tool-calling)和[Qwen3.5 模型说明](https://ollama.com/library/qwen3.5)。使用 OpenAI Codex 协助构建、检查项目并整理演示材料。
+| 课堂实验 | 参考了什么 | 本项目的改动 |
+| --- | --- | --- |
+| **demo_1** | 用网页提供模型能力 | 用原生 HTML、CSS 和 JavaScript 实现活动广场和「我的记录」。筛选活动、手动报名、统计时长和下载 CSV 都可以直接在页面完成。 |
+| **demo_2 / 实验 10** | 定义工具、执行 `tool_calls`，把结果交回模型 | 实现活动查询、生成报名确认卡、查询报名、统计时长、生成 CSV 下载入口五个业务工具。用户可以让 Agent 查找周末有余量的图书馆活动，再为最早一场生成确认卡。网页可展开查看每次调用的参数和实际结果。 |
+| **demo_3** | 用环境变量管理模型配置与密钥 | Node.js 版用 `.env` 配置本机 Ollama。单文件网页版可在页面连接支持工具调用的云模型，API Key 只保留在当前页面会话中。 |
+
+报名确认是这次增加的业务环节。Agent 生成确认卡后，用户在页面核对活动并点击确认。业务层在 SQLite 事务中重新检查名额、时间冲突和重复报名，再写入记录。网页手动报名也走同一套规则。
+
+交付时增加了可转发的单文件网页版。`docs/index.html` 内嵌界面和 SQLite WebAssembly，可以直接打开，普通功能可离线使用。Node.js 版和文件版复用同一个业务模块。
+
+参考资料见[课程仓库](https://gitcode.com/nicezack/ai-opensource-practice-course)、[课堂工具调用实验](https://gitcode.com/nicezack/ai-opensource-practice-course/tree/main/demo_2/ollama_lab)、[Ollama Tool Calling 文档](https://docs.ollama.com/capabilities/tool-calling)和[Qwen3.5 模型说明](https://ollama.com/library/qwen3.5)。使用 OpenAI Codex 协助构建、检查项目并整理演示材料。
 
 ## 使用范围
 
